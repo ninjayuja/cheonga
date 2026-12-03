@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ninjayuja.github.io/cheonga/sitemap.xml

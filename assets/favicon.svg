@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="청아아씨당">
+  <rect width="64" height="64" rx="12" fill="#B2452E"/>
+  <rect x="4" y="4" width="56" height="56" rx="9" fill="none" stroke="#F6E7CE" stroke-opacity=".55" stroke-width="1.5"/>
+  <circle cx="40" cy="24" r="9" fill="#F8EBD3"/>
+  <path d="M18 44h28" stroke="#F8EBD3" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M22 38h20" stroke="#E7C68A" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="24" cy="25" r="2" fill="#E7C68A"/>
+</svg>
