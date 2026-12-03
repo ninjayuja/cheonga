@@ -23,6 +23,12 @@ POSTS_DIR = CONTENT / "posts"
 
 SITE = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
 BASE = SITE["base_url"].rstrip("/")
+DANGGEUN_URL = (SITE.get("danggeun_url") or "").strip()
+DANGGEUN_NAME = SITE.get("danggeun", "")
+DANGGEUN_LABEL = SITE.get("danggeun_label", "당근마켓 예약하기")
+KAKAO_URL = (SITE.get("kakao_url") or "").strip()
+KAKAO_NAME = SITE.get("kakao", "")
+KAKAO_LABEL = SITE.get("kakao_label", "카카오톡 상담")
 KST = timezone(timedelta(hours=9))
 
 # ---------------------------------------------------------------- 텍스트 유틸
@@ -234,15 +240,55 @@ def image_size(post: dict) -> tuple[int | None, int | None]:
 
 # ---------------------------------------------------------------- 공통 조각
 
+def channel_button(url: str, label: str, name: str, cls: str) -> str:
+    """바깥 예약 창(당근마켓·카카오톡)으로 가는 버튼. 주소가 없으면 빈 문자열."""
+    if not url:
+        return ""
+    return (
+        f'<a class="{cls}" href="{esc(url)}" target="_blank" rel="noopener"'
+        f' aria-label="{esc(label)} ({esc(name)})">{esc(label)}</a>'
+    )
+
+
+def danggeun_button(cls: str = "btn btn-ghost btn-danggeun",
+                    label: str | None = None) -> str:
+    return channel_button(DANGGEUN_URL, label or DANGGEUN_LABEL, DANGGEUN_NAME, cls)
+
+
+def kakao_button(cls: str = "btn btn-ghost btn-kakao",
+                 label: str | None = None) -> str:
+    return channel_button(KAKAO_URL, label or KAKAO_LABEL, KAKAO_NAME, cls)
+
+
+def counsel_links_html(items: list) -> str:
+    """상담 안내의 링크 줄. 주소가 있으면 새 창 링크로, 없으면 글자로 보여준다."""
+    out = []
+    for item in items:
+        if isinstance(item, dict):
+            label = item.get("label", "")
+            value = item.get("value", "")
+            href = (item.get("href") or "").strip()
+        else:
+            label, value = item
+            href = ""
+        if href:
+            out.append(
+                f'<li><span>{esc(label)}</span> '
+                f'<a href="{esc(href)}" target="_blank" rel="noopener">{esc(value)}'
+                f'<span class="ext" aria-hidden="true">↗</span></a></li>'
+            )
+        else:
+            out.append(f'<li><span>{esc(label)}</span> <strong>{esc(value)}</strong></li>')
+    return "".join(out)
+
+
 def counsel_box(root: str) -> str:
     c = SITE["counsel"]
     rows = "\n".join(
         f'      <div class="counsel-row"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>'
         for k, v in c["rows"]
     )
-    links = "".join(
-        f'<li><span>{esc(k)}</span> <strong>{esc(v)}</strong></li>' for k, v in c["links"]
-    )
+    links = counsel_links_html(c["links"])
     tel = SITE["phone_tel"]
     return f"""  <aside class="counsel" id="counsel" aria-labelledby="counsel-title">
     <p class="counsel-kicker">문의 안내</p>
@@ -254,6 +300,8 @@ def counsel_box(root: str) -> str:
     <div class="counsel-actions">
       <a class="btn btn-primary" href="tel:{tel}">전화 {esc(SITE["phone"])}</a>
       <a class="btn btn-ghost" href="sms:{tel}">문자로 예약</a>
+      {kakao_button()}
+      {danggeun_button()}
     </div>
     <p class="counsel-note">상담 중에는 전화를 받기 어려울 수 있습니다. 문자를 남겨주시면 확인 후 연락드립니다.</p>
   </aside>"""
@@ -279,7 +327,7 @@ def footer_html(root: str) -> str:
   <div class="wrap">
     <p class="footer-brand">{esc(SITE["site_name"])}</p>
     <p>{esc(SITE["address_locality"])} · {esc(SITE["near_station"])}</p>
-    <p class="footer-contact"><a href="tel:{SITE["phone_tel"]}">{esc(SITE["phone"])}</a><span>·</span>카카오톡 오픈채팅 {esc(SITE["kakao"])}<span>·</span>당근마켓 비즈프로필 {esc(SITE["danggeun"])}</p>
+    <p class="footer-contact"><a href="tel:{SITE["phone_tel"]}">{esc(SITE["phone"])}</a><span>·</span><a href="{esc(KAKAO_URL)}" target="_blank" rel="noopener">카카오톡 오픈채팅 {esc(SITE["kakao"])}</a><span>·</span><a href="{esc(DANGGEUN_URL)}" target="_blank" rel="noopener">당근마켓 비즈프로필 {esc(SITE["danggeun"])}</a></p>
     <p class="footer-copy">© {date.today().year} {esc(SITE["site_name"])}. 이곳에 실린 글과 사진은 청아아씨당의 것입니다.</p>
   </div>
 </footer>"""
@@ -415,6 +463,7 @@ def jsonld_index(posts: list[dict]) -> str:
         ],
         "knowsLanguage": "ko",
         "priceRange": "상담 문의",
+        "sameAs": [DANGGEUN_URL] if DANGGEUN_URL else [],
     }
     blog = {
         "@context": "https://schema.org",
@@ -554,6 +603,8 @@ def render_index(posts: list[dict]) -> str:
       <div class="hero-actions">
         <a class="btn btn-primary" href="tel:{SITE["phone_tel"]}">전화 {esc(SITE["phone"])}</a>
         <a class="btn btn-ghost" href="sms:{SITE["phone_tel"]}">문자로 예약</a>
+        {kakao_button()}
+        {danggeun_button()}
       </div>
       <p class="hero-note">1대1 대면점사 · 전화점사 · 상담 약 1시간 · 양말 착용 필수</p>
     </div>

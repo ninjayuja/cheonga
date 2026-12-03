@@ -48,6 +48,8 @@ git add -A && git commit -m "글 3편 추가" && git push origin main
 ## 손보는 곳
 
 - 상담 안내 문구(전화·위치·양말 예절 등): `site.json` 의 `counsel`
+- 카카오톡·당근마켓 예약 링크: `site.json` 의 `kakao_url`, `danggeun_url`
+  (상담 안내 박스·첫 화면·푸터 버튼에 함께 쓰입니다. 주소를 비우면 그 버튼이 빠집니다.)
 - 첫 화면 소개 문구: `site.json` 의 `intro`, `description`
 - 디자인·색: `assets/style.css` 상단 `:root` 변수
 - 사이트 주소가 바뀌면: `site.json` 의 `base_url` (sitemap·canonical·OG 주소에 반영)

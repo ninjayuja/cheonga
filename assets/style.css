@@ -146,6 +146,10 @@ a:hover { color: var(--vermilion); }
 .btn-primary:hover { background: var(--vermilion-deep); color: #FFF9F1; }
 .btn-ghost { border-color: rgba(44, 40, 36, .2); color: var(--ink); }
 .btn-ghost:hover { border-color: var(--vermilion); color: var(--vermilion); }
+.btn-danggeun { border-color: rgba(214, 106, 20, .4); color: #B4590F; }
+.btn-danggeun:hover { border-color: #D66A14; background: rgba(214, 106, 20, .07); color: #A34F0B; }
+.btn-kakao { border-color: rgba(198, 163, 18, .45); color: #7C6408; }
+.btn-kakao:hover { border-color: #C6A312; background: rgba(254, 229, 0, .14); color: #6B5606; }
 
 /* ------------------------------------------------------------ 첫 화면 */
 
@@ -540,6 +544,15 @@ a:hover { color: var(--vermilion); }
 }
 .counsel-links span { color: rgba(243, 234, 218, .58); }
 .counsel-links strong { color: #F7F0E3; font-weight: 500; }
+.counsel-links a {
+  color: #F7F0E3;
+  text-decoration: underline;
+  text-decoration-color: rgba(185, 146, 72, .65);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.counsel-links a:hover { color: var(--gold); text-decoration-color: var(--gold); }
+.counsel-links .ext { margin-left: 3px; font-size: 11px; color: var(--gold); vertical-align: 1px; }
 
 .counsel-actions {
   display: flex;
@@ -554,6 +567,10 @@ a:hover { color: var(--vermilion); }
   color: #F3EADA;
 }
 .counsel .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+.counsel .btn-danggeun { border-color: rgba(226, 158, 96, .45); color: #EBB98A; }
+.counsel .btn-danggeun:hover { border-color: #E29E60; background: rgba(226, 158, 96, .1); color: #F3C79E; }
+.counsel .btn-kakao { border-color: rgba(230, 200, 90, .45); color: #E4C766; }
+.counsel .btn-kakao:hover { border-color: #E4C766; background: rgba(230, 200, 90, .1); color: #F0D98A; }
 
 .counsel-note {
   margin: 16px 0 0;
@@ -613,6 +630,12 @@ a:hover { color: var(--vermilion); }
 .site-footer p { margin: 0; }
 .footer-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .footer-contact span { color: #B9A88E; font-size: 12px; }
+.footer-contact a {
+  text-decoration: underline;
+  text-decoration-color: rgba(138, 126, 110, .45);
+  text-underline-offset: 3px;
+}
+.footer-contact a:hover { color: var(--vermilion); text-decoration-color: var(--vermilion); }
 .footer-copy { margin-top: 12px !important; font-size: 11.5px; color: #A2937D; }
 
 /* ------------------------------------------------------------ 넓은 화면 */

@@ -9,7 +9,11 @@
   "phone": "010-2877-6821",
   "phone_tel": "+821028776821",
   "kakao": "청아아씨당",
+  "kakao_url": "https://open.kakao.com/o/gA6cbBTi",
+  "kakao_label": "카카오톡 상담",
   "danggeun": "인천 청아아씨당",
+  "danggeun_url": "https://www.daangn.com/kr/local-profile/z3z9u24zqexh/?referrer=share",
+  "danggeun_label": "당근마켓 예약하기",
   "address_locality": "인천광역시 계양구 작전동",
   "address_region": "인천광역시",
   "near_station": "경인교대역 4번 출구 근방",
@@ -24,8 +28,8 @@
       ["예약 문의", "010-2877-6821 (상담 중일 수 있어 가급적 문자로 남겨주세요)"]
     ],
     "links": [
-      ["카카오톡 오픈채팅", "청아아씨당"],
-      ["당근마켓 비즈프로필", "인천 청아아씨당"]
+      {"label": "카카오톡 오픈채팅", "value": "청아아씨당", "href": "https://open.kakao.com/o/gA6cbBTi"},
+      {"label": "당근마켓 예약", "value": "인천 청아아씨당", "href": "https://www.daangn.com/kr/local-profile/z3z9u24zqexh/?referrer=share"}
     ]
   },
   "categories": ["신년운세", "띠별운세", "고민상담", "지역·안내"]
