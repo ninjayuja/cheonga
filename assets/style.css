@@ -283,6 +283,7 @@ a:hover { color: var(--vermilion); }
 
 .card-body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 6px;
   padding: 18px 20px 20px;
@@ -302,6 +303,10 @@ a:hover { color: var(--vermilion); }
   line-height: 1.55;
   font-weight: 700;
   letter-spacing: .01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .card-desc {
@@ -316,7 +321,8 @@ a:hover { color: var(--vermilion); }
 }
 
 .card-meta {
-  margin: 8px 0 0;
+  margin: auto 0 0;
+  padding-top: 8px;
   color: #A0937F;
   font-size: 12px;
   letter-spacing: .04em;
