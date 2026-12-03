@@ -29,6 +29,8 @@ DANGGEUN_LABEL = SITE.get("danggeun_label", "당근마켓 예약하기")
 KAKAO_URL = (SITE.get("kakao_url") or "").strip()
 KAKAO_NAME = SITE.get("kakao", "")
 KAKAO_LABEL = SITE.get("kakao_label", "카카오톡 상담")
+BLOG_URL = (SITE.get("blog_url") or "").strip()
+BLOG_NAME = SITE.get("blog", "")
 KST = timezone(timedelta(hours=9))
 
 # ---------------------------------------------------------------- 텍스트 유틸
@@ -323,11 +325,17 @@ def header_html(root: str) -> str:
 
 
 def footer_html(root: str) -> str:
+    blog_link = (
+        f'<span>·</span><a href="{esc(BLOG_URL)}" target="_blank" rel="noopener">'
+        f'네이버 블로그 {esc(BLOG_NAME)}</a>'
+        if BLOG_URL
+        else ""
+    )
     return f"""<footer class="site-footer">
   <div class="wrap">
     <p class="footer-brand">{esc(SITE["site_name"])}</p>
     <p>{esc(SITE["address_locality"])} · {esc(SITE["near_station"])}</p>
-    <p class="footer-contact"><a href="tel:{SITE["phone_tel"]}">{esc(SITE["phone"])}</a><span>·</span><a href="{esc(KAKAO_URL)}" target="_blank" rel="noopener">카카오톡 오픈채팅 {esc(SITE["kakao"])}</a><span>·</span><a href="{esc(DANGGEUN_URL)}" target="_blank" rel="noopener">당근마켓 비즈프로필 {esc(SITE["danggeun"])}</a></p>
+    <p class="footer-contact"><a href="tel:{SITE["phone_tel"]}">{esc(SITE["phone"])}</a><span>·</span><a href="{esc(KAKAO_URL)}" target="_blank" rel="noopener">카카오톡 오픈채팅 {esc(SITE["kakao"])}</a><span>·</span><a href="{esc(DANGGEUN_URL)}" target="_blank" rel="noopener">당근마켓 비즈프로필 {esc(SITE["danggeun"])}</a>{blog_link}</p>
     <p class="footer-copy">© {date.today().year} {esc(SITE["site_name"])}. 이곳에 실린 글과 사진은 청아아씨당의 것입니다.</p>
   </div>
 </footer>"""
@@ -463,7 +471,7 @@ def jsonld_index(posts: list[dict]) -> str:
         ],
         "knowsLanguage": "ko",
         "priceRange": "상담 문의",
-        "sameAs": [DANGGEUN_URL] if DANGGEUN_URL else [],
+        "sameAs": [u for u in (DANGGEUN_URL, BLOG_URL) if u],
     }
     blog = {
         "@context": "https://schema.org",

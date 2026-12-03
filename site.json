@@ -14,6 +14,8 @@
   "danggeun": "인천 청아아씨당",
   "danggeun_url": "https://www.daangn.com/kr/local-profile/z3z9u24zqexh/?referrer=share",
   "danggeun_label": "당근마켓 예약하기",
+  "blog": "청아아씨당",
+  "blog_url": "https://m.blog.naver.com/dbalzl86?tab=1",
   "address_locality": "인천광역시 계양구 작전동",
   "address_region": "인천광역시",
   "near_station": "경인교대역 4번 출구 근방",
@@ -29,7 +31,8 @@
     ],
     "links": [
       {"label": "카카오톡 오픈채팅", "value": "청아아씨당", "href": "https://open.kakao.com/o/gA6cbBTi"},
-      {"label": "당근마켓 예약", "value": "인천 청아아씨당", "href": "https://www.daangn.com/kr/local-profile/z3z9u24zqexh/?referrer=share"}
+      {"label": "당근마켓 예약", "value": "인천 청아아씨당", "href": "https://www.daangn.com/kr/local-profile/z3z9u24zqexh/?referrer=share"},
+      {"label": "네이버 블로그", "value": "청아아씨당", "href": "https://m.blog.naver.com/dbalzl86?tab=1"}
     ]
   },
   "categories": ["신년운세", "띠별운세", "고민상담", "지역·안내"]
