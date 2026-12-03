@@ -630,3 +630,15 @@ a:hover { color: var(--vermilion); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* 태그로 보고 있을 때 */
+.tag-note {
+  margin: -12px 0 22px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+.tag-note a {
+  color: var(--vermilion);
+  border-bottom: 1px solid rgba(178, 69, 46, .35);
+  padding-bottom: 1px;
+}

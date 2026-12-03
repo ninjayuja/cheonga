@@ -15,6 +15,7 @@ import sys
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from string import Template
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content"
@@ -313,6 +314,22 @@ def head_html(*, title: str, desc: str, canonical: str, root: str, og_image: str
 
 # ---------------------------------------------------------------- 페이지 생성
 
+def extract_faq(body: str) -> list[tuple[str, str]]:
+    """원고의 Q/A 줄을 FAQ 구조화 데이터로 뽑는다."""
+    lines = [ln.strip() for ln in body.split("\n")]
+    pairs: list[tuple[str, str]] = []
+    for i, ln in enumerate(lines):
+        m = re.match(r"^Q\d*\.\s*(.+)$", ln)
+        if not m:
+            continue
+        for nxt in lines[i + 1:i + 3]:
+            a = re.match(r"^A\.\s*(.+)$", nxt)
+            if a:
+                pairs.append((m.group(1).strip(), a.group(1).strip()))
+                break
+    return pairs
+
+
 def jsonld_post(post: dict, desc: str) -> str:
     url = f"{BASE}/posts/{post['slug']}.html"
     data = {
@@ -344,7 +361,22 @@ def jsonld_post(post: dict, desc: str) -> str:
             {"@type": "ListItem", "position": 3, "name": post["title"], "item": url},
         ],
     }
-    return json.dumps([data, crumb], ensure_ascii=False, indent=2)
+    graph = [data, crumb]
+    faq = extract_faq(post["body"])
+    if len(faq) >= 3:
+        graph.append({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": a},
+                }
+                for q, a in faq
+            ],
+        })
+    return json.dumps(graph, ensure_ascii=False, indent=2)
 
 
 def jsonld_index(posts: list[dict]) -> str:
@@ -397,7 +429,7 @@ def render_post(post: dict, prev: dict | None, nxt: dict | None) -> str:
     w, h = image_size(post)
     dims = f' width="{w}" height="{h}"' if w and h else ""
     tags = "\n".join(
-        f'      <li><a href="{BASE}/?cat={esc(post["category"])}#posts">#{esc(t)}</a></li>'
+        f'      <li><a href="../index.html?tag={quote(t)}#posts">#{esc(t)}</a></li>'
         for t in post["tags"]
     )
     tag_meta = "\n".join(
@@ -468,11 +500,11 @@ def render_post(post: dict, prev: dict | None, nxt: dict | None) -> str:
 def render_index(posts: list[dict]) -> str:
     cats = SITE["categories"]
     used = [c for c in cats if any(p["category"] == c for p in posts)]
-    filters = ['<button class="chip is-active" type="button" data-filter="*">전체 <span>%d</span></button>' % len(posts)]
+    filters = ['      <button class="chip is-active" type="button" data-filter="*">전체 <span>%d</span></button>' % len(posts)]
     for c in used:
         n = sum(1 for p in posts if p["category"] == c)
         filters.append(
-            f'<button class="chip" type="button" data-filter="{esc(c)}">{esc(c)} <span>{n}</span></button>'
+            f'      <button class="chip" type="button" data-filter="{esc(c)}">{esc(c)} <span>{n}</span></button>'
         )
 
     cards = []
@@ -482,7 +514,8 @@ def render_index(posts: list[dict]) -> str:
             desc = desc[:86].rstrip() + "…"
         w, h = image_size(p)
         dims = f' width="{w}" height="{h}"' if w and h else ""
-        cards.append(f"""    <article class="card" data-cat="{esc(p["category"])}">
+        tag_attr = "|".join(t.replace("|", "") for t in p["tags"])
+        cards.append(f"""    <article class="card" data-cat="{esc(p["category"])}" data-tags="{esc(tag_attr)}">
       <a class="card-link" href="posts/{p["slug"]}.html">
         <div class="card-thumb"><img src="{p["image"]}" alt="{esc(p["image_alt"])}"{dims} loading="lazy" decoding="async"></div>
         <div class="card-body">
@@ -520,8 +553,9 @@ def render_index(posts: list[dict]) -> str:
       <p class="section-sub">신년운세부터 이사·가족 문제까지, 상담 전에 읽어보시면 좋은 글 {len(posts)}편</p>
     </div>
     <div class="filters" role="group" aria-label="주제별로 보기">
-      {"".join(filters)}
+{"".join(filters)}
     </div>
+    <p class="tag-note" id="tag-note" hidden></p>
     <div class="post-grid" id="post-grid">
 {chr(10).join(cards)}
     </div>
@@ -538,7 +572,26 @@ def render_index(posts: list[dict]) -> str:
   var chips = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
   var cards = Array.prototype.slice.call(document.querySelectorAll('#post-grid .card'));
   var empty = document.getElementById('empty-note');
+  var note = document.getElementById('tag-note');
+  function showTag(tag) {{
+    var shown = 0;
+    cards.forEach(function (card) {{
+      var tags = (card.getAttribute('data-tags') || '').split('|');
+      var match = tags.indexOf(tag) !== -1;
+      card.hidden = !match;
+      if (match) {{ shown += 1; }}
+    }});
+    chips.forEach(function (chip) {{ chip.classList.remove('is-active'); }});
+    empty.hidden = shown > 0;
+    note.hidden = false;
+    note.textContent = '#' + tag + ' 태그 글 ' + shown + '편 · ';
+    var back = document.createElement('a');
+    back.href = location.pathname + '#posts';
+    back.textContent = '전체 글 보기';
+    note.appendChild(back);
+  }}
   function apply(cat, push) {{
+    note.hidden = true;
     var shown = 0;
     cards.forEach(function (card) {{
       var match = (cat === '*' || card.getAttribute('data-cat') === cat);
@@ -559,8 +612,11 @@ def render_index(posts: list[dict]) -> str:
       apply(chip.getAttribute('data-filter'), true);
     }});
   }});
-  var initial = new URLSearchParams(location.search).get('cat');
-  if (initial) {{ apply(initial, false); }}
+  var params = new URLSearchParams(location.search);
+  var initial = params.get('cat');
+  var initialTag = params.get('tag');
+  if (initialTag) {{ showTag(initialTag); }}
+  else if (initial) {{ apply(initial, false); }}
 }})();
 </script>
 </body>
@@ -597,11 +653,14 @@ def render_sitemap(posts: list[dict]) -> str:
         urls.append(
             f"  <url><loc>{BASE}/posts/{p['slug']}.html</loc>"
             f"<lastmod>{p.get('updated', p['date'])}</lastmod>"
-            f"<changefreq>monthly</changefreq><priority>0.8</priority></url>"
+            f"<changefreq>monthly</changefreq><priority>0.8</priority>"
+            f"<image:image><image:loc>{BASE}/{p['image']}</image:loc>"
+            f"<image:title>{esc(p['title'])}</image:title></image:image></url>"
         )
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+        '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
         + "\n".join(urls)
         + "\n</urlset>\n"
     )
