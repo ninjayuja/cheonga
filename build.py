@@ -53,7 +53,7 @@ def romanize(text: str) -> str:
     return "".join(out)
 
 
-def slugify(text: str, max_len: int = 60) -> str:
+def slugify(text: str, max_len: int = 48) -> str:
     s = romanize(text).lower()
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
     if len(s) > max_len:
