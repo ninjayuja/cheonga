@@ -276,7 +276,8 @@ def counsel_links_html(items: list) -> str:
         if href:
             out.append(
                 f'<li><span>{esc(label)}</span> '
-                f'<a href="{esc(href)}" target="_blank" rel="noopener">{esc(value)}'
+                f'<a href="{esc(href)}" target="_blank" rel="noopener"'
+                f' aria-label="{esc(label)} {esc(value)} (새 창)">{esc(value)}'
                 f'<span class="ext" aria-hidden="true">↗</span></a></li>'
             )
         else:
