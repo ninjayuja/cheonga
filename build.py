@@ -209,11 +209,23 @@ def load_posts() -> list[dict]:
 def description_of(post: dict) -> str:
     if post.get("description"):
         return post["description"].strip()
-    text = re.sub(r"\s+", " ", post["body"]).strip()
-    for chunk in re.split(r"(?<=[.?!])\s", text):
-        if len(chunk) >= 40:
-            return chunk[:140].strip()
-    return text[:140].strip()
+    for block in re.split(r"\n\s*\n", post["body"]):
+        block = block.strip()
+        if not block:
+            continue
+        first = block.split("\n")[0].strip()
+        if len(block.split("\n")) == 1 and is_heading(first):
+            continue
+        text = re.sub(r"\s+", " ", block)
+        text = re.sub(r"^(Q\d*\.|A\.)\s*", "", text)
+        if len(text) < 30:
+            continue
+        if len(text) > 140:
+            cut = text[:140]
+            dot = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "))
+            text = cut[: dot + 1] if dot > 60 else cut.rstrip() + "…"
+        return text
+    return re.sub(r"\s+", " ", post["body"]).strip()[:140]
 
 
 def image_size(post: dict) -> tuple[int | None, int | None]:
