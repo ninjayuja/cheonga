@@ -31,6 +31,7 @@ KAKAO_NAME = SITE.get("kakao", "")
 KAKAO_LABEL = SITE.get("kakao_label", "카카오톡 상담")
 BLOG_URL = (SITE.get("blog_url") or "").strip()
 BLOG_NAME = SITE.get("blog", "")
+GOOGLE_SITE_VERIFICATION = (SITE.get("google_site_verification") or "").strip()
 KST = timezone(timedelta(hours=9))
 
 # ---------------------------------------------------------------- 텍스트 유틸
@@ -349,6 +350,13 @@ def head_html(*, title: str, desc: str, canonical: str, root: str, og_image: str
         if jsonld.strip()
         else ""
     )
+    verification = (
+        '\n<meta name="google-site-verification" content="'
+        + esc(GOOGLE_SITE_VERIFICATION)
+        + '" />'
+        if GOOGLE_SITE_VERIFICATION
+        else ""
+    )
     return f"""<!DOCTYPE html>
 <html lang="{SITE["lang"]}">
 <head>
@@ -357,7 +365,7 @@ def head_html(*, title: str, desc: str, canonical: str, root: str, og_image: str
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#FAF7F2">
+<meta name="theme-color" content="#FAF7F2">{verification}
 <link rel="canonical" href="{esc(canonical)}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="{esc(SITE["site_name"])}">
