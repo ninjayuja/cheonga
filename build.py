@@ -104,6 +104,8 @@ EMOJI_HEAD = re.compile(r"^[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0
 LIST_UL = re.compile(r"^[-\u2022]\s+")
 LIST_OL = re.compile(r"^(\d+)[.)]\s+")
 QA_LINE = re.compile(r"^(Q\d*\.|A\.)\s*(.+)$")
+TABLE_ROW = re.compile(r"^\|.*\|$")
+TABLE_SEP = re.compile(r"^\|[\s:\-|]+\|$")
 SENTENCE_END = re.compile(r"[.?!\u2026\u201d\"']\s*$")
 
 
@@ -113,7 +115,7 @@ def is_heading(line: str) -> bool:
     소제목은 대개 이모지로 시작하거나, 짧고 마침표가 없다.
     """
     s = line.strip()
-    if not s or LIST_UL.match(s) or LIST_OL.match(s) or QA_LINE.match(s):
+    if not s or LIST_UL.match(s) or LIST_OL.match(s) or QA_LINE.match(s) or TABLE_ROW.match(s):
         return False
     if EMOJI_HEAD.match(s):
         return True
@@ -135,6 +137,29 @@ def render_body(text: str) -> str:
         i = 0
         while i < len(lines):
             line = lines[i]
+
+            if TABLE_ROW.match(line):
+                rows = []
+                while i < len(lines) and TABLE_ROW.match(lines[i]):
+                    rows.append(lines[i])
+                    i += 1
+
+                def cells(row: str) -> list[str]:
+                    return [inline(c.strip()) for c in row.strip().strip("|").split("|")]
+
+                head = cells(rows[0]) if len(rows) > 1 and TABLE_SEP.match(rows[1]) else []
+                body_rows = rows[2:] if head else rows
+                parts = ['<div class="tbl-wrap"><table class="tbl">']
+                if head:
+                    parts.append("<thead><tr>" + "".join(f"<th>{c}</th>" for c in head) + "</tr></thead>")
+                parts.append("<tbody>")
+                for row in body_rows:
+                    if TABLE_SEP.match(row):
+                        continue
+                    parts.append("<tr>" + "".join(f"<td>{c}</td>" for c in cells(row)) + "</tr>")
+                parts.append("</tbody></table></div>")
+                out.append("".join(parts))
+                continue
 
             if LIST_UL.match(line):
                 items = []
@@ -191,7 +216,7 @@ def render_body(text: str) -> str:
             i += 1
             while i < len(lines):
                 nxt = lines[i]
-                if LIST_UL.match(nxt) or LIST_OL.match(nxt) or QA_LINE.match(nxt) or is_heading(nxt):
+                if LIST_UL.match(nxt) or LIST_OL.match(nxt) or QA_LINE.match(nxt) or TABLE_ROW.match(nxt) or is_heading(nxt):
                     break
                 buf.append(nxt)
                 i += 1

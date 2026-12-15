@@ -462,6 +462,30 @@ a:hover { color: var(--vermilion); }
 .step-desc:last-child { margin-bottom: 0; }
 .step p:last-child { margin-bottom: 0; }
 
+/* 표 (| 출발 | 소요 | 형식) */
+.post-body .tbl-wrap { overflow-x: auto; margin: 0 0 1.4em; -webkit-overflow-scrolling: touch; }
+.post-body .tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .94em;
+  background: rgba(255, 253, 248, .78);
+}
+.post-body .tbl th,
+.post-body .tbl td {
+  border: 1px solid var(--line-soft);
+  padding: 9px 11px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.65;
+}
+.post-body .tbl th {
+  background: #F6EFE2;
+  font-family: var(--serif);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.post-body .tbl tbody tr:nth-child(even) td { background: rgba(246, 239, 226, .32); }
+
 /* 태그 */
 
 .post-tags { margin: 36px 0 34px; }
